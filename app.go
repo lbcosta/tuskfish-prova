@@ -2,13 +2,13 @@
 package app
 
 import (
-	"encoding/json"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"html"
-	"io/fs"
+	"log"
 	"net/http"
-	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -16,6 +16,7 @@ import (
 
 // Expense is one entry. Cents avoids rounding errors.
 type Expense struct {
+	ID          string `json:"id"`
 	Description string `json:"description"`
 	Cents       int    `json:"cents"`
 }
@@ -25,21 +26,59 @@ type Server struct {
 	mu       sync.Mutex
 	path     string
 	expenses []Expense
+	last     *deletion // nil when there is nothing to undo
 	mux      *http.ServeMux
+}
+
+// deletion is what undoing needs. It lives only in memory.
+type deletion struct {
+	expense  Expense
+	position int
+}
+
+// state is where an expense is. It is derived, never stored.
+type state int
+
+const (
+	listed  state = iota // in the list
+	deleted              // deleted, undo available
+	gone                 // never added, or deleted for good
+)
+
+type event int
+
+const (
+	adding event = iota
+	deleting
+	undoing
+	deletingAnother
+	closing
+)
+
+// transitions has every state change of an expense. An event that a request
+// can ask for in the wrong state has the message that refuses it.
+var transitions = map[event]struct {
+	from, to state
+	refusal  string
+}{
+	adding:          {from: gone, to: listed},
+	deleting:        {from: listed, to: deleted, refusal: "este gasto não está mais na lista"},
+	undoing:         {from: deleted, to: listed, refusal: "não dá mais para desfazer esta exclusão"},
+	deletingAnother: {from: deleted, to: gone},
+	closing:         {from: deleted, to: gone},
 }
 
 // NewServer loads the file, if there is one.
 func NewServer(path string) (*Server, error) {
 	s := &Server{path: path, mux: http.NewServeMux()}
-	b, err := os.ReadFile(path)
-	if err == nil {
-		err = json.Unmarshal(b, &s.expenses)
-	}
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+	expenses, err := load(path)
+	if err != nil {
 		return nil, err
 	}
+	s.expenses = expenses
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("POST /expenses", s.add)
+	s.mux.HandleFunc("POST /expenses/delete", s.remove)
 	return s, nil
 }
 
@@ -50,15 +89,28 @@ func (s *Server) home(w http.ResponseWriter, _ *http.Request) {
 	defer s.mu.Unlock()
 	total := 0
 	var b strings.Builder
-	b.WriteString("<!doctype html><html lang=pt-BR><title>Gastos</title><h1>Gastos</h1><ul>")
+	b.WriteString("<!doctype html><html lang=pt-BR><title>Gastos</title><h1>Gastos</h1>")
+	if s.last != nil {
+		e := s.last.expense
+		_, _ = fmt.Fprintf(&b, "<p>Gasto excluído: %s: %s</p>", html.EscapeString(e.Description), money(e.Cents))
+		writeButton(&b, "/expenses/undo", e.ID, "Desfazer")
+	}
+	b.WriteString("<ul>")
 	for _, e := range s.expenses {
 		total += e.Cents
-		_, _ = fmt.Fprintf(&b, "<li>%s: %s</li>", html.EscapeString(e.Description), money(e.Cents))
+		_, _ = fmt.Fprintf(&b, "<li>%s: %s", html.EscapeString(e.Description), money(e.Cents))
+		writeButton(&b, "/expenses/delete", e.ID, "Excluir")
+		b.WriteString("</li>")
 	}
 	_, _ = fmt.Fprintf(&b, "</ul><p>Total: %s</p>", money(total))
 	b.WriteString(`<form method=post action=/expenses><label>Descrição <input name=description></label><label>Valor <input name=value></label><button>Salvar</button></form>`)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_, _ = w.Write([]byte(b.String()))
+}
+
+// writeButton writes a button that sends the identifier of an expense.
+func writeButton(b *strings.Builder, action, id, label string) {
+	_, _ = fmt.Fprintf(b, `<form method=post action=%s><input type=hidden name=id value="%s"><button>%s</button></form>`, action, html.EscapeString(id), label)
 }
 
 func (s *Server) add(w http.ResponseWriter, r *http.Request) {
@@ -74,20 +126,56 @@ func (s *Server) add(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if err := s.save(append(s.expenses, Expense{description, cents})); err != nil {
-		http.Error(w, "não consegui salvar", http.StatusInternalServerError)
+	if err := s.save(append(s.expenses, Expense{ID: rand.Text(), Description: description, Cents: cents})); err != nil {
+		saveFailed(w, err)
 		return
 	}
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
+	id := r.FormValue("id")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if t := transitions[deleting]; s.stateOf(id) != t.from {
+		http.Error(w, t.refusal, http.StatusUnprocessableEntity)
+		return
+	}
+	i := s.indexOf(id)
+	last := &deletion{expense: s.expenses[i], position: i}
+	if err := s.save(slices.Delete(slices.Clone(s.expenses), i, i+1)); err != nil {
+		saveFailed(w, err)
+		return
+	}
+	s.last = last
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+// indexOf gives the position of the expense in the list, or -1.
+func (s *Server) indexOf(id string) int {
+	return slices.IndexFunc(s.expenses, func(e Expense) bool { return e.ID == id })
+}
+
+func (s *Server) stateOf(id string) state {
+	switch {
+	case s.indexOf(id) >= 0:
+		return listed
+	case s.last != nil && s.last.expense.ID == id:
+		return deleted
+	default:
+		return gone
+	}
+}
+
+// saveFailed tells the person that nothing was saved and logs the cause.
+func saveFailed(w http.ResponseWriter, err error) {
+	log.Print(err)
+	http.Error(w, "não consegui salvar", http.StatusInternalServerError)
+}
+
 // save keeps the old list if the file cannot be written.
 func (s *Server) save(list []Expense) error {
-	b, err := json.Marshal(list)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(s.path, b, 0o600); err != nil {
+	if err := write(s.path, list); err != nil {
 		return err
 	}
 	s.expenses = list

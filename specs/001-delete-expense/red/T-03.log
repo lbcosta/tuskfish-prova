@@ -1,0 +1,7 @@
+2026-12-29
+
+=== TestF001AC04UndoReturnsExpenseToItsPosition
+=== RUN   TestF001AC04UndoReturnsExpenseToItsPosition
+    acceptance_001_test.go:260: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC04UndoReturnsExpenseToItsPosition (0.00s)
+

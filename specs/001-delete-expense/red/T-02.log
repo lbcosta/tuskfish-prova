@@ -1,0 +1,33 @@
+2026-12-29
+
+=== TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses
+=== RUN   TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses
+--- FAIL: TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses (0.00s)
+=== RUN   TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/file_of_the_previous_version
+    acceptance_001_test.go:226: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/file_of_the_previous_version (0.00s)
+=== RUN   TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/file_of_the_previous_version_and_restart_before_the_click
+    acceptance_001_test.go:226: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/file_of_the_previous_version_and_restart_before_the_click (0.00s)
+=== RUN   TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/restart_before_the_click
+    acceptance_001_test.go:226: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/restart_before_the_click (0.00s)
+=== RUN   TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/same_run
+    acceptance_001_test.go:226: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC02DeletesOnlyTheClickedOneOfEqualExpenses/same_run (0.00s)
+
+=== TestF001AC06DeletedExpenseDoesNotStayStoredAfterRestart
+=== RUN   TestF001AC06DeletedExpenseDoesNotStayStoredAfterRestart
+    acceptance_001_test.go:335: there is no button "Excluir" in: <li>Leite: R$ 6,00</li>
+--- FAIL: TestF001AC06DeletedExpenseDoesNotStayStoredAfterRestart (0.00s)
+
+=== TestF001AC06DeletingTheOnlyExpenseLeavesAnEmptyList
+=== RUN   TestF001AC06DeletingTheOnlyExpenseLeavesAnEmptyList
+    acceptance_001_test.go:323: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC06DeletingTheOnlyExpenseLeavesAnEmptyList (0.00s)
+
+=== TestF001AC09NoticeShowsDescriptionAsTyped
+=== RUN   TestF001AC09NoticeShowsDescriptionAsTyped
+    acceptance_001_test.go:509: there is no button "Excluir" in: <li>&lt;b&gt;Pão&lt;/b&gt;: R$ 7,50</li>
+--- FAIL: TestF001AC09NoticeShowsDescriptionAsTyped (0.00s)
+

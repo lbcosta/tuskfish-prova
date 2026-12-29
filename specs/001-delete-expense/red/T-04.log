@@ -1,0 +1,23 @@
+2026-12-29
+
+=== TestF001AC03RefusesToDeleteExpenseAlreadyDeletedInAnotherTab
+=== RUN   TestF001AC03RefusesToDeleteExpenseAlreadyDeletedInAnotherTab
+    acceptance_001_test.go:243: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC03RefusesToDeleteExpenseAlreadyDeletedInAnotherTab (0.00s)
+
+=== TestF001AC08RefusesDeletionAndUndoFromAnotherSite
+=== RUN   TestF001AC08RefusesDeletionAndUndoFromAnotherSite
+--- FAIL: TestF001AC08RefusesDeletionAndUndoFromAnotherSite (0.00s)
+=== RUN   TestF001AC08RefusesDeletionAndUndoFromAnotherSite/delete_with_Origin
+    acceptance_001_test.go:487: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC08RefusesDeletionAndUndoFromAnotherSite/delete_with_Origin (0.00s)
+=== RUN   TestF001AC08RefusesDeletionAndUndoFromAnotherSite/delete_with_Sec-Fetch-Site
+    acceptance_001_test.go:487: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC08RefusesDeletionAndUndoFromAnotherSite/delete_with_Sec-Fetch-Site (0.00s)
+=== RUN   TestF001AC08RefusesDeletionAndUndoFromAnotherSite/undo_with_Origin
+    acceptance_001_test.go:487: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC08RefusesDeletionAndUndoFromAnotherSite/undo_with_Origin (0.00s)
+=== RUN   TestF001AC08RefusesDeletionAndUndoFromAnotherSite/undo_with_Sec-Fetch-Site
+    acceptance_001_test.go:487: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC08RefusesDeletionAndUndoFromAnotherSite/undo_with_Sec-Fetch-Site (0.00s)
+

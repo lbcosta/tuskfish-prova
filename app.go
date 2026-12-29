@@ -78,9 +78,18 @@ func NewServer(path string) (*Server, error) {
 	s.expenses = expenses
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("POST /expenses", s.add)
-	s.mux.HandleFunc("POST /expenses/delete", s.remove)
-	s.mux.HandleFunc("POST /expenses/undo", s.undo)
+	s.mux.Handle("POST /expenses/delete", sameSite(s.remove))
+	s.mux.Handle("POST /expenses/undo", sameSite(s.undo))
 	return s, nil
+}
+
+// sameSite refuses a request from another site before the handler sees it.
+func sameSite(h http.HandlerFunc) http.Handler {
+	protection := http.NewCrossOriginProtection()
+	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		http.Error(w, "pedido recusado: veio de outro site", http.StatusForbidden)
+	}))
+	return protection.Handler(h)
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) { s.mux.ServeHTTP(w, r) }

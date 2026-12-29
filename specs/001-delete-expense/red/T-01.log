@@ -1,0 +1,7 @@
+2026-12-29
+
+=== TestF001AC01DeletesExpenseSavedByPreviousVersion
+=== RUN   TestF001AC01DeletesExpenseSavedByPreviousVersion
+    acceptance_001_test.go:195: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC01DeletesExpenseSavedByPreviousVersion (0.00s)
+

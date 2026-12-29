@@ -1,0 +1,35 @@
+2026-12-29
+
+=== TestF001AC05RefusesUndoThatIsNoLongerAvailable
+=== RUN   TestF001AC05RefusesUndoThatIsNoLongerAvailable
+--- FAIL: TestF001AC05RefusesUndoThatIsNoLongerAvailable (0.00s)
+=== RUN   TestF001AC05RefusesUndoThatIsNoLongerAvailable/a:_another_expense_was_deleted
+    acceptance_001_test.go:287: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC05RefusesUndoThatIsNoLongerAvailable/a:_another_expense_was_deleted (0.00s)
+=== RUN   TestF001AC05RefusesUndoThatIsNoLongerAvailable/b:_the_deletion_was_already_undone
+    acceptance_001_test.go:298: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC05RefusesUndoThatIsNoLongerAvailable/b:_the_deletion_was_already_undone (0.00s)
+=== RUN   TestF001AC05RefusesUndoThatIsNoLongerAvailable/c:_the_application_restarted
+    acceptance_001_test.go:308: there is no button "Excluir" in: <li>Pão: R$ 7,50</li>
+--- FAIL: TestF001AC05RefusesUndoThatIsNoLongerAvailable/c:_the_application_restarted (0.00s)
+
+=== TestF001AC07FailedSaveChangesNothingAndLogsTheCause
+=== RUN   TestF001AC07FailedSaveChangesNothingAndLogsTheCause
+--- FAIL: TestF001AC07FailedSaveChangesNothingAndLogsTheCause (0.00s)
+=== RUN   TestF001AC07FailedSaveChangesNothingAndLogsTheCause/Desfazer
+    acceptance_001_test.go:372: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC07FailedSaveChangesNothingAndLogsTheCause/Desfazer (0.00s)
+=== RUN   TestF001AC07FailedSaveChangesNothingAndLogsTheCause/Excluir
+    acceptance_001_test.go:372: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC07FailedSaveChangesNothingAndLogsTheCause/Excluir (0.00s)
+
+=== TestF001AC07SaveNeverWritesOverTheSavedExpenses
+=== RUN   TestF001AC07SaveNeverWritesOverTheSavedExpenses
+--- FAIL: TestF001AC07SaveNeverWritesOverTheSavedExpenses (0.00s)
+=== RUN   TestF001AC07SaveNeverWritesOverTheSavedExpenses/Desfazer
+    acceptance_001_test.go:434: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC07SaveNeverWritesOverTheSavedExpenses/Desfazer (0.00s)
+=== RUN   TestF001AC07SaveNeverWritesOverTheSavedExpenses/Excluir
+    acceptance_001_test.go:434: there is no button "Excluir" in: <li>Café: R$ 5,00</li>
+--- FAIL: TestF001AC07SaveNeverWritesOverTheSavedExpenses/Excluir (0.00s)
+

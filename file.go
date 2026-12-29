@@ -16,7 +16,7 @@ func load(path string) ([]Expense, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := os.Remove(path + ".tmp"); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := removeIfPresent(path + ".tmp"); err != nil {
 		return nil, err
 	}
 	if !identify(list) {
@@ -70,10 +70,49 @@ func identify(list []Expense) bool {
 	return changed
 }
 
+// removeIfPresent deletes the file, if there is one.
+func removeIfPresent(path string) error {
+	if err := os.Remove(path); !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return nil
+}
+
+// write replaces the file, never writing over it, so that an interrupted write
+// leaves the previous one intact.
 func write(path string, list []Expense) error {
 	b, err := json.Marshal(list)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, b, 0o600)
+	tmp := path + ".tmp"
+	if err := removeIfPresent(tmp); err != nil {
+		return err
+	}
+	if err := replace(path, tmp, b); err != nil {
+		return errors.Join(err, removeIfPresent(tmp))
+	}
+	return nil
+}
+
+// replace puts the content in tmp and only then gives it the name of the file.
+func replace(path, tmp string, b []byte) error {
+	if err := create(tmp, b); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// create writes a new file that only the owner can read and write, and returns
+// after its content is on the disk.
+func create(path string, b []byte) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(b)
+	if err == nil {
+		err = f.Sync()
+	}
+	return errors.Join(err, f.Close())
 }

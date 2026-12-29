@@ -1,0 +1,29 @@
+# Repeats, on a clean machine, the checks of tuskfish that use no AI.
+name: tuskfish
+# One job only: GitHub bills private repositories by the full minute per job.
+# It does not run again after the merge: main only accepts pull requests that are up to date with it.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tuskfish-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  tuskfish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15 # the same as ci.max_minutes in workflow.yaml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+          cache: false
+      # A fixed version: a new tuskfish enters by a pull request that changes this line.
+      - run: go install github.com/lbcosta/tuskfish/cmd/tuskfish@e65a65ab7111
+      - run: tuskfish ci

@@ -1,0 +1,46 @@
+# Values that tuskfish obeys in this project. Only the maintainer changes this file, in its own pull request.
+maintainer: lbcosta
+
+spec:
+  max_criteria: 9 # acceptance criteria per spec; above it, split the spec
+tasks:
+  max_criteria: 3 # acceptance criteria per task
+goldfish:
+  max_rounds: 2 # rounds of one reviewer before it goes to the maintainer
+builder:
+  max_attempts: 3 # attempts per session
+  max_sessions: 2 # sessions per task
+  max_tasks_per_session: 3 # tasks of the same seam in one session
+verify:
+  max_loops: 2 # returns from Verify to Build
+  max_complexity: 10 # cyclomatic complexity per function
+pr:
+  max_lines: 400 # code lines before a pause, without tests and generated files
+ci:
+  max_minutes: 15 # minutes per CI run
+  max_failures: 3 # failed CI runs per pull request before it goes to the maintainer
+context:
+  max_lines: 100 # lines of each AGENTS.md
+session:
+  max_minutes: 30 # provisional: set it with the pilot's data
+  max_turns: 100 # provisional; Claude only
+
+sensitive:
+  paths: # changing these needs a plan approved by the maintainer
+    - go.mod
+    - go.sum
+    - contracts/
+    - migrations/
+mcp:
+  allowed: []
+
+# Exact model and effort of each agent. The goldfish run on Gemini.
+models:
+  planner: { model: claude-opus-5-6, effort: high }
+  tester: { model: claude-opus-5-6, effort: high }
+  builder: { model: claude-sonnet-5-6, effort: medium }
+  # `tuskfish doctor` lists the names your Gemini account offers.
+  goldfish-spec: { model: choose-one }
+  goldfish-analyze: { model: choose-one }
+  goldfish-converge: { model: choose-one }
+  goldfish-standards: { model: choose-one }

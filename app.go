@@ -79,6 +79,7 @@ func NewServer(path string) (*Server, error) {
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("POST /expenses", s.add)
 	s.mux.HandleFunc("POST /expenses/delete", s.remove)
+	s.mux.HandleFunc("POST /expenses/undo", s.undo)
 	return s, nil
 }
 
@@ -148,6 +149,24 @@ func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.last = last
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (s *Server) undo(w http.ResponseWriter, r *http.Request) {
+	id := r.FormValue("id")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if t := transitions[undoing]; s.stateOf(id) != t.from {
+		http.Error(w, t.refusal, http.StatusUnprocessableEntity)
+		return
+	}
+	// Only adding can happen after the deletion that is kept, and it appends,
+	// so the position is still inside the list.
+	if err := s.save(slices.Insert(slices.Clone(s.expenses), s.last.position, s.last.expense)); err != nil {
+		saveFailed(w, err)
+		return
+	}
+	s.last = nil
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 

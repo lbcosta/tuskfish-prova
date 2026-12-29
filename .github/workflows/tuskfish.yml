@@ -25,5 +25,5 @@ jobs:
           go-version: "1.27"
           cache: false
       # A fixed version: a new tuskfish enters by a pull request that changes this line.
-      - run: go install github.com/lbcosta/tuskfish/cmd/tuskfish@e65a65ab7111
+      - run: go install github.com/lbcosta/tuskfish/cmd/tuskfish@2a0058bc07b9c8461083bba05e6fa639c17aea50
       - run: tuskfish ci

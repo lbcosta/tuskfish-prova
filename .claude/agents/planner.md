@@ -28,10 +28,17 @@ You turn an approved spec into a technical plan. You read; you do not change fil
 ## Decisions
 
 - If stored data changes, fill `data_model` and say how old data keeps working. A migration must also work with the previous version of the app. Removing something takes two features: one stops using it, a later one deletes it.
+- If stored data changes, answer `old_version_reads`: after this change writes data, does the version in main today still open it without losing anything? Say `yes` only if you checked the code that reads the data. In doubt, say `not sure`.
 - `contracts` is for an API that another program calls. The pages and forms of this same application do not need one.
 - Write an ADR only when three things are true: the decision is hard to undo, whoever reads the code later will wonder why, and there was a real alternative.
 - A decision that is hard to undo but does not deserve an ADR goes in `hard_to_undo`. The maintainer approves both kinds.
 - `notes` answers each technical note of the maintainer, if the request lists any. Follow a note unless it breaks the constitution, the spec or the code; if you refuse one, give the concrete reason.
+
+## What the feature does not do
+
+- A defect that the code already has today and that this feature does not fix goes in `existing_defects`, one sentence with the file. Declare it: do not add work to fix it on your own.
+- What the spec or the plan postpones on purpose and someone must remember goes in `left_out`.
+- The maintainer reads both in the pull request. Empty lists are the normal answer.
 
 ## Research
 

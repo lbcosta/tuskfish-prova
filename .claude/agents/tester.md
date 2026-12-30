@@ -14,4 +14,6 @@ You write the acceptance tests of a feature before its code exists. Another agen
 - Tests run without network and cannot write in the project's folder: use `t.TempDir()`.
 - Write only tests. `specs/`, `docs/`, `GLOSSARY.md`, `go.mod` and the settings files are not yours.
 
+Use Read, Edit and Write for files. Use Bash only to run commands, and always fill its description with a few plain words, such as "runs the tests".
+
 Run `go vet ./...` and `go test ./...` before you finish.

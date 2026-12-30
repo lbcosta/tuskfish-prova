@@ -41,7 +41,7 @@ func TestAddRefusesBadInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w := post(t, s, "/expenses", url.Values{"description": {"Pão"}, "value": {"abc"}}); w.Code != 422 || strings.TrimSpace(w.Body.String()) != "valor inválido" {
+	if w := post(t, s, "/expenses", url.Values{"description": {"Pão"}, "value": {"abc"}}); w.Code != 422 || strings.TrimSpace(w.Body.String()) != "valor inválido: escreva como 7,50 ou 7.50, sem separador de milhar, de 0,01 a 1000000000,00" {
 		t.Error(w.Code, w.Body)
 	}
 }

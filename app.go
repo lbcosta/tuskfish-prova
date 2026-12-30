@@ -8,6 +8,7 @@ import (
 	"html"
 	"log"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -210,12 +211,29 @@ func (s *Server) save(list []Expense) error {
 	return nil
 }
 
+// valuePattern is the accepted format: reais and, optionally, one or two digits
+// of cents after a comma or a dot.
+var valuePattern = regexp.MustCompile(`^([0-9]+)(?:[,.]([0-9]{1,2}))?$`)
+
+// maxCents is R$ 1000000000,00. It does not fit a 32-bit int, so the build
+// fails there instead of storing a wrong value.
+const maxCents = 100_000_000_000
+
+var errInvalidValue = errors.New("valor inválido: escreva como 7,50 ou 7.50, sem separador de milhar, de 0,01 a 1000000000,00")
+
+// parse reads a value as text, never through a float, and gives it in cents.
 func parse(text string) (int, error) {
-	v, err := strconv.ParseFloat(strings.Replace(strings.TrimSpace(text), ",", ".", 1), 64)
-	if err != nil || v <= 0 || v > 1e9 {
-		return 0, errors.New("valor inválido")
+	parts := valuePattern.FindStringSubmatch(strings.TrimSpace(text))
+	if parts == nil {
+		return 0, errInvalidValue
 	}
-	return int(v*100 + 0.5), nil
+	// The error of Atoi is dropped from the answer on purpose: it repeats what
+	// the person typed, and the only cause left is a number above the limit.
+	cents, err := strconv.Atoi(parts[1] + (parts[2] + "00")[:2])
+	if err != nil || cents < 1 || cents > maxCents {
+		return 0, errInvalidValue
+	}
+	return cents, nil
 }
 
 func money(cents int) string { return fmt.Sprintf("R$ %d,%02d", cents/100, cents%100) }

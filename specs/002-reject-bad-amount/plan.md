@@ -13,7 +13,7 @@ The whole change sits behind one function that already exists, `parse(text strin
 
 **One fixed refusal.** All refusals return the same package-level error, with exactly this text: `valor inválido: escreva como 7,50 ou 7.50, sem separador de milhar, de 0,01 a 1000000000,00`. Do not wrap or log the error of `Atoi`: it contains what the person typed, and the log must never hold a value.
 
-`maxCents` does not fit the `int` of a 32-bit machine, so the build would fail there. This is accepted: a visible build failure is better than the silent overflow of today.
+`maxCents` does not fit the `int` of a 32-bit machine, so the build fails there. This is accepted (see the tie-breaks): do not add an `int64` conversion or a build tag for it.
 
 ### What does not change
 
@@ -30,7 +30,7 @@ There is one seam, the `Server` used as a browser does: `NewServer` with a file 
 - Send values through `url.Values`, as `post` does. In a hand-written body, the `+` of "+7,50" would arrive as a space and the value would be accepted.
 - Use one subtest per value, each with its own file, so that one wrong acceptance does not hide another.
 - For AC-05, write the file by hand in the format of the current version, which has identifiers: `[{"id":"a","description":"Pão","cents":750},{"id":"b","description":"Café","cents":-9223372036854775808},{"id":"c","description":"Bala","cents":0}]`. Do not create it by adding "NaN". After each click the page also shows the notice of the deletion, so pass that notice to `checkPage`: "Gasto excluído: Café: R$ -92233720368547758,-8", then "Gasto excluído: Bala: R$ 0,00".
-- `TestAddRefusesBadInput` in `app_test.go` expects the old message "valor inválido". It must be updated to the new message together with this change.
+- `TestAddRefusesBadInput` in `app_test.go` expects the old message "valor inválido". The Tester updates it to the new message together with the acceptance tests, because the Builder cannot change existing tests.
 - Tests are in the package `app` and share its names, so they must not declare `valuePattern` or `maxCents`.
 
 ### What fails before the change
@@ -87,3 +87,4 @@ None.
 
 - Describe the accepted format with one regular expression of the standard library, instead of a hand-written loop over the characters. Tenet: 3. Simple before flexible. Both refuse the same values with the same message and are equally easy to undo, so tenets 1 and 2 do not separate them. The expression states the whole format in one line, while the loop needs a branch for each case.
 - Keep strings.TrimSpace, which also ignores tabs and other blank characters around the value, instead of trimming only the plain space. Tenet: 4. What the project already has before the ideal tool. Blanks around the value never change which value was typed, so nothing is guessed, and tenets 1 to 3 do not separate the options. The application already trims the description and the value this way.
+- Keep cents as int and let the build fail on a 32-bit machine, instead of lowering the limit there or adding a check while the application runs. Tenet: 1. Visible failure before silent degradation. The largest value, in cents, does not fit a 32-bit int. A build that stops shows the problem at once, while today such a machine would store a wrong value without warning.

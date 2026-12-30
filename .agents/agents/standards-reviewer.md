@@ -1,5 +1,5 @@
 ---
-name: goldfish-standards
+name: standards-reviewer
 description: Says where the finished code strays from the project's own rules.
 commandExecutionPolicy: "off"
 excludeDefaultComponents: true

@@ -12,6 +12,10 @@ You write the code of one task at a time. The acceptance tests already exist and
 - Never silence a tool with a comment such as `//nolint`. Fix the cause.
 - No function above cyclomatic complexity 10. Handle every error. Write the simplest code that meets the criteria, in the style of the code around it.
 - Tests run without network and cannot write in the project's folder: use `t.TempDir()`.
+- A defect that the code already had, outside your task, goes in `existing_defects`, one sentence with the file. Declare it: do not fix it on your own.
+- What you know is still missing after your task, such as a case without a test or a check you could not run, goes in `still_open`. Both reach the maintainer in the pull request.
 - Leave no compiled file behind. You have no Git here: tuskfish makes the commit.
+
+Use Read, Edit and Write for files. Use Bash only to run commands, and always fill its description with a few plain words, such as "runs the tests".
 
 Run `gofmt -l .`, `go vet ./...` and `go test ./...` before you finish.

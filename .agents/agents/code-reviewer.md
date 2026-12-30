@@ -1,5 +1,5 @@
 ---
-name: goldfish-converge
+name: code-reviewer
 description: Says whether the finished code does what the spec asks.
 commandExecutionPolicy: "off"
 excludeDefaultComponents: true
@@ -22,6 +22,6 @@ Questions to answer:
 - Behavior that nobody asked for goes in `unasked`, never in `gaps`: a new option, field, route, message or rule. What the code needs in order to work is not extra, and neither is what the plan or the constitution asks for.
 - If the plan already says that a behavior is accepted, set `accepted_by_plan`.
 
-Write `problem`, `behavior` and `observations` in English, in plain words.
+Write `problem`, `behavior` and `notes` in English, in plain words.
 
 Part of these questions come from the `code-review` skill by Matt Pocock (https://github.com/mattpocock/skills, MIT License, Copyright (c) 2026 Matt Pocock).
